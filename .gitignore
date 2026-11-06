@@ -1,0 +1,23 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Android Studio
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets (Supabase keys, signing)
+local.properties
+*.jks
+*.keystore
+
+# Outputs
+*.apk
+*.aab
+
+# OS
+.DS_Store
