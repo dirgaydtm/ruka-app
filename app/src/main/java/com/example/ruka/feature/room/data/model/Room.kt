@@ -19,4 +19,5 @@ data class NewRoom(
     val building: String,
     val capacity: Int,
     val facilities: String?,
+    @SerialName("created_by") val createdBy: String? = null,
 )

@@ -8,23 +8,40 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.example.ruka.core.di.appContainer
+import com.example.ruka.core.navigation.RefreshOnReturn
+import com.example.ruka.core.navigation.popBackWithRefresh
 import com.example.ruka.feature.room.data.repository.SupabaseRoomRepository
+import com.example.ruka.feature.room.ui.screen.AddRoomScreen
 import com.example.ruka.feature.room.ui.screen.RoomCatalogScreen
+import com.example.ruka.feature.room.viewmodel.AddRoomViewModel
 import com.example.ruka.feature.room.viewmodel.RoomListViewModel
 import kotlinx.serialization.Serializable
 
 /** [canManage] = pengelola's "Kelola Ruang" tab. */
 @Serializable data class RoomCatalogRoute(val canManage: Boolean = false)
+@Serializable data object AddRoomRoute
 
 fun NavGraphBuilder.roomGraph(navController: NavController) {
     composable<RoomCatalogRoute> { entry ->
         val route = entry.toRoute<RoomCatalogRoute>()
+        val viewModel: RoomListViewModel = viewModel(factory = viewModelFactory {
+            initializer { RoomListViewModel(SupabaseRoomRepository(appContainer().supabase)) }
+        })
+        RefreshOnReturn(entry, viewModel::loadRooms)
         RoomCatalogScreen(
-            viewModel = viewModel(factory = viewModelFactory {
-                initializer { RoomListViewModel(SupabaseRoomRepository(appContainer().supabase)) }
-            }),
+            viewModel = viewModel,
             title = if (route.canManage) "Kelola Ruang" else "Katalog Ruang",
             onRoomClick = {},
+            onAddClick = if (route.canManage) ({ navController.navigate(AddRoomRoute) }) else null,
+        )
+    }
+    composable<AddRoomRoute> {
+        AddRoomScreen(
+            viewModel = viewModel(factory = viewModelFactory {
+                initializer { AddRoomViewModel(SupabaseRoomRepository(appContainer().supabase)) }
+            }),
+            onBack = { navController.popBackStack() },
+            onSaved = { navController.popBackWithRefresh() },
         )
     }
 }

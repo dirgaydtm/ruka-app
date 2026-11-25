@@ -1,5 +1,6 @@
 package com.example.ruka.feature.room
 
+import com.example.ruka.feature.room.data.model.NewRoom
 import com.example.ruka.feature.room.data.model.Room
 import com.example.ruka.feature.room.data.repository.RoomRepository
 
@@ -9,5 +10,11 @@ val ruangRapat = Room("r2", "Ruang Rapat A", "Rektorat", 12)
 class FakeRoomRepository : RoomRepository {
     var roomsResult: Result<List<Room>> = Result.success(listOf(labKomputer, ruangRapat))
 
+    val added = mutableListOf<Pair<NewRoom, ByteArray>>()
+
     override suspend fun getRooms() = roomsResult
+    override suspend fun addRoom(room: NewRoom, photo: ByteArray): Result<Unit> {
+        added += room to photo
+        return Result.success(Unit)
+    }
 }
