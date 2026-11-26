@@ -18,6 +18,10 @@ class SupabaseRoomRepository(
         client.from("rooms").select { order("name", Order.ASCENDING) }.decodeList<Room>()
     }
 
+    override suspend fun getRoom(roomId: String): Result<Room> = runCatching {
+        client.from("rooms").select { filter { eq("id", roomId) } }.decodeSingle<Room>()
+    }
+
     override suspend fun addRoom(room: NewRoom, photo: ByteArray): Result<Unit> = runCatching {
         val created = client.from("rooms")
             .insert(room.copy(createdBy = client.auth.currentUserOrNull()?.id)) { select() }

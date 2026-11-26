@@ -1,0 +1,67 @@
+package com.example.ruka.feature.room.ui.screen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ruka.R
+import com.example.ruka.core.ui.component.ErrorBox
+import com.example.ruka.core.ui.component.LoadingBox
+import com.example.ruka.core.ui.component.RukaButton
+import com.example.ruka.core.ui.component.RukaTopBar
+import com.example.ruka.feature.room.data.model.Room
+import com.example.ruka.feature.room.ui.component.RoomPhoto
+import com.example.ruka.feature.room.viewmodel.RoomDetailViewModel
+
+/** [onBook] is null for pengelola (they don't book) and until booking is wired in. */
+@Composable
+fun RoomDetailScreen(
+    viewModel: RoomDetailViewModel,
+    onBack: () -> Unit,
+    onBook: ((String) -> Unit)?,
+    extraContent: LazyListScope.() -> Unit = {},
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxSize()) {
+        RukaTopBar(state.room?.name ?: "Detail Ruang", onBack)
+        val room = state.room
+        when {
+            room != null -> RoomDetailContent(room, onBook, extraContent)
+            state.error != null -> ErrorBox(state.error!!, viewModel::load)
+            else -> LoadingBox()
+        }
+    }
+}
+
+@Composable
+private fun RoomDetailContent(room: Room, onBook: ((String) -> Unit)?, extraContent: LazyListScope.() -> Unit) {
+    LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { RoomPhoto(room.photoUrl, Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(MaterialTheme.shapes.large)) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(room.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("${room.building} · Kapasitas ${room.capacity} orang", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                room.facilities?.let {
+                    Text("Fasilitas: $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        onBook?.let { book ->
+            item { RukaButton("Ajukan Peminjaman", onClick = { book(room.id) }, icon = painterResource(R.drawable.ic_calendar_month)) }
+        }
+        extraContent()
+    }
+}

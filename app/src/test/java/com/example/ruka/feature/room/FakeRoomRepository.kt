@@ -13,6 +13,7 @@ class FakeRoomRepository : RoomRepository {
     val added = mutableListOf<Pair<NewRoom, ByteArray>>()
 
     override suspend fun getRooms() = roomsResult
+    override suspend fun getRoom(roomId: String) = roomsResult.mapCatching { rooms -> rooms.first { it.id == roomId } }
     override suspend fun addRoom(room: NewRoom, photo: ByteArray): Result<Unit> {
         added += room to photo
         return Result.success(Unit)
