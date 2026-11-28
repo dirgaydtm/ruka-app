@@ -2,6 +2,7 @@ package com.example.ruka.feature.room.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,7 @@ import com.example.ruka.core.ui.component.RukaButton
 import com.example.ruka.core.ui.component.RukaTopBar
 import com.example.ruka.feature.room.data.model.Room
 import com.example.ruka.feature.room.ui.component.RoomPhoto
+import com.example.ruka.feature.room.ui.component.scheduleSection
 import com.example.ruka.feature.room.viewmodel.RoomDetailViewModel
 
 /** [onBook] is null for pengelola (they don't book) and until booking is wired in. */
@@ -32,14 +34,13 @@ fun RoomDetailScreen(
     viewModel: RoomDetailViewModel,
     onBack: () -> Unit,
     onBook: ((String) -> Unit)?,
-    extraContent: LazyListScope.() -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         RukaTopBar(state.room?.name ?: "Detail Ruang", onBack)
         val room = state.room
         when {
-            room != null -> RoomDetailContent(room, onBook, extraContent)
+            room != null -> RoomDetailContent(room, onBook) { scheduleSection(state, viewModel::onDateChange) }
             state.error != null -> ErrorBox(state.error!!, viewModel::load)
             else -> LoadingBox()
         }
@@ -48,7 +49,7 @@ fun RoomDetailScreen(
 
 @Composable
 private fun RoomDetailContent(room: Room, onBook: ((String) -> Unit)?, extraContent: LazyListScope.() -> Unit) {
-    LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { RoomPhoto(room.photoUrl, Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(MaterialTheme.shapes.large)) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
