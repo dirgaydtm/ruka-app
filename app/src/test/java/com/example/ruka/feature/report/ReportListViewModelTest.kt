@@ -1,0 +1,40 @@
+package com.example.ruka.feature.report
+
+import com.example.ruka.core.testing.MainDispatcherRule
+import com.example.ruka.feature.report.data.model.Report
+import com.example.ruka.feature.report.data.model.ReportStatus
+import com.example.ruka.feature.report.viewmodel.ReportListViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+
+val acReport = Report(
+    id = "p1", roomId = "r1", userId = "u1", title = "AC mati", description = "AC tidak dingin sejak pagi",
+    status = ReportStatus.OPEN, createdAt = "2026-11-28T03:00:00+00:00",
+)
+
+class ReportListViewModelTest {
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    private val repo = FakeReportRepository()
+
+    @Test
+    fun `mahasiswa sees only own reports`() {
+        repo.myReports = Result.success(listOf(acReport))
+        repo.allReports = Result.success(listOf(acReport, acReport.copy(id = "p2")))
+
+        assertEquals(listOf(acReport), ReportListViewModel(repo, incoming = false).uiState.value.reports)
+    }
+
+    @Test
+    fun `failure is shown and can be retried`() {
+        repo.myReports = Result.failure(RuntimeException("offline"))
+        val vm = ReportListViewModel(repo, incoming = false)
+        assertEquals("Gagal memuat laporan: offline", vm.uiState.value.error)
+
+        repo.myReports = Result.success(listOf(acReport))
+        vm.load()
+        assertNull(vm.uiState.value.error)
+    }
+}
