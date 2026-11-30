@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ruka.feature.booking.data.model.Booking
 import com.example.ruka.feature.booking.data.model.BookingStatus
 import com.example.ruka.feature.booking.data.repository.BookingRepository
+import com.example.ruka.feature.booking.data.repository.ScheduleConflictException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,9 @@ data class BookingReviewUiState(
     /** null = semua status */
     val filter: BookingStatus? = BookingStatus.PENDING,
     val error: String? = null,
+    /** One-shot feedback after approve/reject, shown as a snackbar. */
+    val message: String? = null,
+    val processingId: String? = null,
 ) {
     val visible: List<Booking> get() = if (filter == null) bookings else bookings.filter { it.status == filter }
 }
@@ -39,4 +43,33 @@ class BookingReviewViewModel(private val repo: BookingRepository) : ViewModel() 
     }
 
     fun onFilterChange(filter: BookingStatus?) = _uiState.update { it.copy(filter = filter) }
+
+    fun approve(bookingId: String, note: String) = review(bookingId, BookingStatus.APPROVED, note.trim().ifEmpty { null })
+
+    fun reject(bookingId: String, note: String) {
+        val reason = note.trim()
+        if (reason.isEmpty()) {
+            _uiState.update { it.copy(message = "Alasan penolakan wajib diisi") }
+            return
+        }
+        review(bookingId, BookingStatus.REJECTED, reason)
+    }
+
+    fun onMessageShown() = _uiState.update { it.copy(message = null) }
+
+    private fun review(bookingId: String, status: BookingStatus, note: String?) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(processingId = bookingId) }
+            repo.review(bookingId, status, note)
+                .onSuccess {
+                    val done = if (status == BookingStatus.APPROVED) "Peminjaman disetujui" else "Peminjaman ditolak"
+                    _uiState.update { it.copy(processingId = null, message = done) }
+                    load()
+                }
+                .onFailure { e ->
+                    val message = if (e is ScheduleConflictException) "Jadwal bentrok dengan peminjaman lain" else "Gagal menyimpan keputusan: ${e.userMessage()}"
+                    _uiState.update { it.copy(processingId = null, message = message) }
+                }
+        }
+    }
 }
