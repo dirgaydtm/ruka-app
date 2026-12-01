@@ -3,7 +3,9 @@ package com.example.ruka.feature.report
 import com.example.ruka.core.testing.MainDispatcherRule
 import com.example.ruka.feature.report.data.model.NewReport
 import com.example.ruka.feature.report.viewmodel.ReportFormViewModel
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -51,5 +53,23 @@ class ReportFormViewModelTest {
 
         assertEquals(listOf(NewReport("r2", "AC mati", "AC tidak dingin sejak pagi")), repo.created)
         assertTrue(vm.uiState.value.isSubmitted)
+    }
+
+    @Test
+    fun `photo is optional`() {
+        fillValidForm()
+        vm.submit()
+
+        assertNull(repo.photos.single())
+    }
+
+    @Test
+    fun `picked photo is sent with the report`() {
+        val photo = byteArrayOf(7, 7)
+        fillValidForm()
+        vm.onPhotoPicked(photo)
+        vm.submit()
+
+        assertArrayEquals(photo, repo.photos.single())
     }
 }

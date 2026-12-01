@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ruka.core.ui.component.ImagePickerField
 import com.example.ruka.core.ui.component.RukaButton
 import com.example.ruka.core.ui.component.RukaTextField
 import com.example.ruka.core.ui.component.RukaTopBar
@@ -48,6 +49,7 @@ fun ReportFormScreen(viewModel: ReportFormViewModel, onBack: () -> Unit, onSubmi
                 textStyle = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp),
             )
+            ImagePickerField("Foto kendala (opsional)", state.photo, viewModel::onPhotoPicked, viewModel::onError)
             state.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
             RukaButton(if (state.isLoading) "Mengirim..." else "Kirim Laporan", onClick = viewModel::submit, enabled = !state.isLoading)
         }

@@ -12,13 +12,15 @@ val ruangRapat = RoomSummary("r2", "Ruang Rapat A", "Rektorat")
 class FakeReportRepository : ReportRepository {
     var rooms: Result<List<RoomSummary>> = Result.success(listOf(labKomputer, ruangRapat))
     val created = mutableListOf<NewReport>()
+    val photos = mutableListOf<ByteArray?>()
     var myReports: Result<List<Report>> = Result.success(emptyList())
     var allReports: Result<List<Report>> = Result.success(emptyList())
     val statusUpdates = mutableListOf<Pair<String, ReportStatus>>()
 
     override suspend fun getRooms() = rooms
-    override suspend fun createReport(report: NewReport): Result<Unit> {
+    override suspend fun createReport(report: NewReport, photo: ByteArray?): Result<Unit> {
         created += report
+        photos += photo
         return Result.success(Unit)
     }
     override suspend fun getMyReports() = myReports

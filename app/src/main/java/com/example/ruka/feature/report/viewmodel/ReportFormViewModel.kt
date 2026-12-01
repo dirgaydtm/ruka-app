@@ -17,6 +17,7 @@ data class ReportFormUiState(
     val roomId: String? = null,
     val title: String = "",
     val description: String = "",
+    val photo: ByteArray? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSubmitted: Boolean = false,
@@ -37,6 +38,8 @@ class ReportFormViewModel(private val repo: ReportRepository) : ViewModel() {
     fun onRoomSelect(roomId: String) = _uiState.update { it.copy(roomId = roomId, error = null) }
     fun onTitleChange(value: String) = _uiState.update { it.copy(title = value, error = null) }
     fun onDescriptionChange(value: String) = _uiState.update { it.copy(description = value, error = null) }
+    fun onPhotoPicked(bytes: ByteArray) = _uiState.update { it.copy(photo = bytes, error = null) }
+    fun onError(message: String) = _uiState.update { it.copy(error = message) }
 
     fun submit() {
         val s = _uiState.value
@@ -54,7 +57,7 @@ class ReportFormViewModel(private val repo: ReportRepository) : ViewModel() {
         }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
-            repo.createReport(NewReport(s.roomId!!, title, description))
+            repo.createReport(NewReport(s.roomId!!, title, description), s.photo)
                 .onSuccess { _uiState.update { it.copy(isLoading = false, isSubmitted = true) } }
                 .onFailure { e -> _uiState.update { it.copy(isLoading = false, error = "Gagal mengirim laporan: ${e.userMessage()}") } }
         }

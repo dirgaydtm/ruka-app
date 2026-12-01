@@ -1,5 +1,6 @@
 package com.example.ruka.feature.report.data.repository
 
+import com.example.ruka.core.data.StorageRepository
 import com.example.ruka.feature.report.data.model.NewReport
 import com.example.ruka.feature.report.data.model.Report
 import com.example.ruka.feature.report.data.model.ReportStatus
@@ -14,15 +15,23 @@ import kotlinx.serialization.json.put
 
 private val REPORT_COLUMNS = Columns.raw("*, rooms(id, name, building), profiles(full_name, nim)")
 
-class SupabaseReportRepository(private val client: SupabaseClient) : ReportRepository {
+class SupabaseReportRepository(
+    private val client: SupabaseClient,
+    private val storage: StorageRepository = StorageRepository(client),
+) : ReportRepository {
     override suspend fun getRooms(): Result<List<RoomSummary>> = runCatching {
         client.from("rooms").select(Columns.list("id", "name", "building")) {
             order("name", Order.ASCENDING)
         }.decodeList<RoomSummary>()
     }
 
-    override suspend fun createReport(report: NewReport): Result<Unit> = runCatching {
-        client.from("reports").insert(report)
+    override suspend fun createReport(report: NewReport, photo: ByteArray?): Result<Unit> = runCatching {
+        val photoUrl = photo?.let {
+            val userId = client.auth.currentUserOrNull()?.id ?: error("Belum login")
+            // Storage policy only allows uploads under the reporter's own folder.
+            storage.uploadJpeg("report-photos", "$userId/${System.currentTimeMillis()}.jpg", it)
+        }
+        client.from("reports").insert(report.copy(photoUrl = photoUrl))
     }
 
     override suspend fun getMyReports(): Result<List<Report>> = runCatching {
