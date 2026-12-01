@@ -28,6 +28,15 @@ class ReportListViewModelTest {
     }
 
     @Test
+    fun `pengelola sees every incoming report`() {
+        val other = acReport.copy(id = "p2", userId = "u2")
+        repo.myReports = Result.success(listOf(acReport))
+        repo.allReports = Result.success(listOf(acReport, other))
+
+        assertEquals(listOf(acReport, other), ReportListViewModel(repo, incoming = true).uiState.value.reports)
+    }
+
+    @Test
     fun `failure is shown and can be retried`() {
         repo.myReports = Result.failure(RuntimeException("offline"))
         val vm = ReportListViewModel(repo, incoming = false)

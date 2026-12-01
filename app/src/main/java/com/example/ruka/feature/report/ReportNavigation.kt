@@ -10,6 +10,7 @@ import com.example.ruka.core.di.appContainer
 import com.example.ruka.core.navigation.RefreshOnReturn
 import com.example.ruka.core.navigation.popBackWithRefresh
 import com.example.ruka.feature.report.data.repository.SupabaseReportRepository
+import com.example.ruka.feature.report.ui.component.ReportCard
 import com.example.ruka.feature.report.ui.screen.ReportFormScreen
 import com.example.ruka.feature.report.ui.screen.ReportListScreen
 import com.example.ruka.feature.report.viewmodel.ReportFormViewModel
@@ -18,6 +19,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object ReportFormRoute
 @Serializable data object MyReportsRoute
+@Serializable data object IncomingReportsRoute
 
 fun NavGraphBuilder.reportGraph(navController: NavController) {
     composable<ReportFormRoute> {
@@ -39,6 +41,16 @@ fun NavGraphBuilder.reportGraph(navController: NavController) {
             title = "Laporan Saya",
             emptyMessage = "Belum ada laporan.\nAda fasilitas rusak? Laporkan di sini.",
             onCreateClick = { navController.navigate(ReportFormRoute) },
+        )
+    }
+    composable<IncomingReportsRoute> {
+        ReportListScreen(
+            viewModel = viewModel(factory = viewModelFactory {
+                initializer { ReportListViewModel(SupabaseReportRepository(appContainer().supabase), incoming = true) }
+            }),
+            title = "Laporan Masuk",
+            emptyMessage = "Belum ada laporan kendala masuk.",
+            item = { ReportCard(it, showReporter = true) },
         )
     }
 }
