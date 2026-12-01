@@ -23,6 +23,13 @@ import com.example.ruka.core.session.Role
 import com.example.ruka.core.ui.component.EmptyState
 import com.example.ruka.core.ui.component.RukaButton
 import com.example.ruka.core.ui.component.RukaButtonVariant
+import com.example.ruka.feature.booking.BookingFormRoute
+import com.example.ruka.feature.booking.BookingReviewRoute
+import com.example.ruka.feature.booking.MyBookingsRoute
+import com.example.ruka.feature.booking.bookingGraph
+import com.example.ruka.feature.report.IncomingReportsRoute
+import com.example.ruka.feature.report.MyReportsRoute
+import com.example.ruka.feature.report.reportGraph
 import com.example.ruka.feature.room.RoomCatalogRoute
 import com.example.ruka.feature.room.roomGraph
 import kotlinx.serialization.Serializable
@@ -36,14 +43,14 @@ private class Tab(val label: String, val icon: Int, val route: Any, val routeCla
 private fun tabsFor(role: Role): List<Tab> = when (role) {
     Role.MAHASISWA -> listOf(
         Tab("Katalog", R.drawable.ic_map, RoomCatalogRoute(), RoomCatalogRoute::class),
-        Tab("Peminjaman", R.drawable.ic_calendar_month, PlaceholderRoute("Peminjaman Saya"), PlaceholderRoute::class),
-        Tab("Laporan", R.drawable.ic_warning, PlaceholderRoute("Laporan Saya"), PlaceholderRoute::class),
+        Tab("Peminjaman", R.drawable.ic_calendar_month, MyBookingsRoute, MyBookingsRoute::class),
+        Tab("Laporan", R.drawable.ic_warning, MyReportsRoute, MyReportsRoute::class),
         Tab("Profil", R.drawable.ic_person, PlaceholderRoute("Profil"), PlaceholderRoute::class),
     )
     Role.PENGELOLA -> listOf(
         Tab("Ruang", R.drawable.ic_map, RoomCatalogRoute(canManage = true), RoomCatalogRoute::class),
-        Tab("Pengajuan", R.drawable.ic_check, PlaceholderRoute("Pengajuan"), PlaceholderRoute::class),
-        Tab("Laporan", R.drawable.ic_warning, PlaceholderRoute("Laporan Masuk"), PlaceholderRoute::class),
+        Tab("Pengajuan", R.drawable.ic_check, BookingReviewRoute, BookingReviewRoute::class),
+        Tab("Laporan", R.drawable.ic_warning, IncomingReportsRoute, IncomingReportsRoute::class),
         Tab("Profil", R.drawable.ic_person, PlaceholderRoute("Profil"), PlaceholderRoute::class),
     )
 }
@@ -78,7 +85,9 @@ fun HomeScreen(role: Role, onSignOut: () -> Unit) {
         },
     ) { padding ->
         NavHost(navController, startDestination = tabs.first().route, modifier = Modifier.padding(padding)) {
-            roomGraph(navController)
+            roomGraph(navController, onBookRoom = { navController.navigate(BookingFormRoute(it)) })
+            bookingGraph(navController)
+            reportGraph(navController)
             composable<PlaceholderRoute> { entry ->
                 Column {
                     EmptyState("${entry.toRoute<PlaceholderRoute>().title} segera hadir", Modifier.weight(1f))
