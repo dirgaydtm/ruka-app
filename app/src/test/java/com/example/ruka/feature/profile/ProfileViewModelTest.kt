@@ -41,4 +41,14 @@ class ProfileViewModelTest {
         assertEquals("Profil disimpan", vm.uiState.value.message)
         assertEquals("Budi S.", vm.uiState.value.profile?.fullName)
     }
+
+    @Test
+    fun `picked avatar is uploaded and shown`() {
+        val photo = byteArrayOf(4, 2)
+        vm.onAvatarPicked(photo)
+
+        assertEquals(listOf(photo), repo.avatars)
+        assertEquals("https://cdn.test/avatars/u1/avatar.jpg?t=1", vm.uiState.value.profile?.avatarUrl)
+        assertEquals("Foto profil diperbarui", vm.uiState.value.message)
+    }
 }

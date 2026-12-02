@@ -19,6 +19,7 @@ data class ProfileUiState(
     val fullName: String = "",
     val nim: String = "",
     val isSaving: Boolean = false,
+    val isUploading: Boolean = false,
     val error: String? = null,
     /** One-shot snackbar text. */
     val message: String? = null,
@@ -42,6 +43,18 @@ class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
     fun onFullNameChange(value: String) = _uiState.update { it.copy(fullName = value) }
     fun onNimChange(value: String) = _uiState.update { it.copy(nim = value) }
     fun onMessageShown() = _uiState.update { it.copy(message = null) }
+    fun onError(message: String) = _uiState.update { it.copy(message = message) }
+
+    fun onAvatarPicked(photo: ByteArray) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isUploading = true) }
+            repo.uploadAvatar(photo)
+                .onSuccess { url ->
+                    _uiState.update { it.copy(isUploading = false, profile = it.profile?.copy(avatarUrl = url), message = "Foto profil diperbarui") }
+                }
+                .onFailure { e -> _uiState.update { it.copy(isUploading = false, message = "Gagal unggah foto: ${e.userMessage()}") } }
+        }
+    }
 
     fun save() {
         val s = _uiState.value

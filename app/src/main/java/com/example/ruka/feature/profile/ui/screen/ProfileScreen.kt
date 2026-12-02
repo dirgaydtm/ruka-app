@@ -1,6 +1,11 @@
 package com.example.ruka.feature.profile.ui.screen
 
+import com.example.ruka.core.util.userMessage
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+import com.example.ruka.core.util.readCompressedJpeg
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,7 +81,8 @@ private fun ProfileContent(state: ProfileUiState, actions: ProfileViewModel, onS
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Avatar(profile.avatarUrl, profile.fullName)
+        Avatar(profile.avatarUrl, profile.fullName, state.isUploading, actions::onAvatarPicked, actions::onError)
+        Text("Ketuk foto untuk mengganti", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(profile.fullName, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
         state.email?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         RukaBadge(
@@ -92,12 +103,22 @@ private fun ProfileContent(state: ProfileUiState, actions: ProfileViewModel, onS
 }
 
 @Composable
-private fun Avatar(url: String?, name: String) {
+private fun Avatar(url: String?, name: String, isUploading: Boolean, onPicked: (ByteArray) -> Unit, onError: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            runCatching { context.readCompressedJpeg(uri, maxSide = 512) }
+                .onSuccess(onPicked)
+                .onFailure { onError("Gagal membaca gambar: ${it.userMessage()}") }
+        }
+    }
     Box(
         Modifier
             .size(96.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable(enabled = !isUploading) { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         contentAlignment = Alignment.Center,
     ) {
         if (url != null) {
@@ -105,5 +126,6 @@ private fun Avatar(url: String?, name: String) {
         } else {
             Text(name.take(1).uppercase(), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
+        if (isUploading) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
     }
 }
