@@ -10,6 +10,13 @@ enum class ReportStatus {
     @SerialName("resolved") RESOLVED,
 }
 
+val ReportStatus.label: String
+    get() = when (this) {
+        ReportStatus.OPEN -> "Terbuka"
+        ReportStatus.IN_PROGRESS -> "Diproses"
+        ReportStatus.RESOLVED -> "Selesai"
+    }
+
 @Serializable
 data class Report(
     val id: String,

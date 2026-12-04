@@ -13,7 +13,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -25,6 +29,7 @@ import com.example.ruka.core.ui.component.ErrorBox
 import com.example.ruka.core.ui.component.LoadingBox
 import com.example.ruka.feature.report.data.model.Report
 import com.example.ruka.feature.report.ui.component.ReportCard
+import com.example.ruka.feature.report.viewmodel.ReportListUiState
 import com.example.ruka.feature.report.viewmodel.ReportListViewModel
 
 @Composable
@@ -33,9 +38,16 @@ fun ReportListScreen(
     title: String,
     emptyMessage: String,
     onCreateClick: (() -> Unit)? = null,
-    item: @Composable (Report) -> Unit = { ReportCard(it) },
+    item: @Composable (Report, ReportListUiState) -> Unit = { report, _ -> ReportCard(report) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbar.showSnackbar(it)
+            viewModel.onMessageShown()
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         Column {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp))
@@ -47,7 +59,7 @@ fun ReportListScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(state.reports, key = { it.id }) { item(it) }
+                    items(state.reports, key = { it.id }) { item(it, state) }
                 }
             }
         }
@@ -61,5 +73,6 @@ fun ReportListScreen(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             )
         }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }

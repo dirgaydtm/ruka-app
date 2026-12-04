@@ -4,6 +4,8 @@ import com.example.ruka.core.util.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ruka.feature.report.data.model.Report
+import com.example.ruka.feature.report.data.model.ReportStatus
+import com.example.ruka.feature.report.data.model.label
 import com.example.ruka.feature.report.data.repository.ReportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +17,8 @@ data class ReportListUiState(
     val isLoading: Boolean = false,
     val reports: List<Report> = emptyList(),
     val error: String? = null,
+    val message: String? = null,
+    val updatingId: String? = null,
 )
 
 /** [incoming] = pengelola's "Laporan Masuk" (all reports); otherwise the mahasiswa's own. */
@@ -30,6 +34,25 @@ class ReportListViewModel(private val repo: ReportRepository, private val incomi
             (if (incoming) repo.getAllReports() else repo.getMyReports())
                 .onSuccess { list -> _uiState.update { it.copy(isLoading = false, reports = list) } }
                 .onFailure { e -> _uiState.update { it.copy(isLoading = false, error = "Gagal memuat laporan: ${e.userMessage()}") } }
+        }
+    }
+
+    fun onMessageShown() = _uiState.update { it.copy(message = null) }
+
+    fun updateStatus(reportId: String, status: ReportStatus) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(updatingId = reportId) }
+            repo.updateStatus(reportId, status)
+                .onSuccess {
+                    _uiState.update { s ->
+                        s.copy(
+                            updatingId = null,
+                            reports = s.reports.map { if (it.id == reportId) it.copy(status = status) else it },
+                            message = "Status laporan: ${status.label}",
+                        )
+                    }
+                }
+                .onFailure { e -> _uiState.update { it.copy(updatingId = null, message = "Gagal ubah status: ${e.userMessage()}") } }
         }
     }
 }

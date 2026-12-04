@@ -46,4 +46,16 @@ class ReportListViewModelTest {
         vm.load()
         assertNull(vm.uiState.value.error)
     }
+
+    @Test
+    fun `pengelola moves a report to in progress`() {
+        repo.allReports = Result.success(listOf(acReport))
+        val vm = ReportListViewModel(repo, incoming = true)
+
+        vm.updateStatus("p1", ReportStatus.IN_PROGRESS)
+
+        assertEquals(listOf("p1" to ReportStatus.IN_PROGRESS), repo.statusUpdates)
+        assertEquals(ReportStatus.IN_PROGRESS, vm.uiState.value.reports.single().status)
+        assertEquals("Status laporan: Diproses", vm.uiState.value.message)
+    }
 }

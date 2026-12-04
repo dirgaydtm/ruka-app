@@ -11,6 +11,7 @@ import com.example.ruka.core.navigation.RefreshOnReturn
 import com.example.ruka.core.navigation.popBackWithRefresh
 import com.example.ruka.feature.report.data.repository.SupabaseReportRepository
 import com.example.ruka.feature.report.ui.component.ReportCard
+import com.example.ruka.feature.report.ui.component.StatusPicker
 import com.example.ruka.feature.report.ui.screen.ReportFormScreen
 import com.example.ruka.feature.report.ui.screen.ReportListScreen
 import com.example.ruka.feature.report.viewmodel.ReportFormViewModel
@@ -44,13 +45,18 @@ fun NavGraphBuilder.reportGraph(navController: NavController) {
         )
     }
     composable<IncomingReportsRoute> {
+        val viewModel: ReportListViewModel = viewModel(factory = viewModelFactory {
+            initializer { ReportListViewModel(SupabaseReportRepository(appContainer().supabase), incoming = true) }
+        })
         ReportListScreen(
-            viewModel = viewModel(factory = viewModelFactory {
-                initializer { ReportListViewModel(SupabaseReportRepository(appContainer().supabase), incoming = true) }
-            }),
+            viewModel = viewModel,
             title = "Laporan Masuk",
             emptyMessage = "Belum ada laporan kendala masuk.",
-            item = { ReportCard(it, showReporter = true) },
+            item = { report, state ->
+                ReportCard(report, showReporter = true) {
+                    StatusPicker(report.status, enabled = state.updatingId != report.id) { viewModel.updateStatus(report.id, it) }
+                }
+            },
         )
     }
 }

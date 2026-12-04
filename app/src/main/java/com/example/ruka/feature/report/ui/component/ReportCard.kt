@@ -25,14 +25,8 @@ import com.example.ruka.core.ui.theme.YellowLight
 import com.example.ruka.core.util.toIndonesian
 import com.example.ruka.feature.report.data.model.Report
 import com.example.ruka.feature.report.data.model.ReportStatus
+import com.example.ruka.feature.report.data.model.label
 import kotlinx.datetime.LocalDate
-
-val ReportStatus.label: String
-    get() = when (this) {
-        ReportStatus.OPEN -> "Terbuka"
-        ReportStatus.IN_PROGRESS -> "Diproses"
-        ReportStatus.RESOLVED -> "Selesai"
-    }
 
 @Composable
 fun ReportStatusBadge(status: ReportStatus) = when (status) {
