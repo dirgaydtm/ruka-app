@@ -4,6 +4,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
@@ -29,7 +30,13 @@ fun NavGraphBuilder.bookingGraph(navController: NavController) {
                 initializer { BookingFormViewModel(roomId, SupabaseBookingRepository(appContainer().supabase)) }
             }),
             onBack = { navController.popBackStack() },
-            onSubmitted = { navController.popBackStack() },
+            // Land on the history tab so the user sees the new "Menunggu" entry right away.
+            onSubmitted = {
+                navController.navigate(MyBookingsRoute) {
+                    popUpTo(navController.graph.findStartDestination().id)
+                    launchSingleTop = true
+                }
+            },
         )
     }
     composable<MyBookingsRoute> {
