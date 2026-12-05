@@ -11,7 +11,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +34,7 @@ import com.example.ruka.feature.report.ui.component.ReportCard
 import com.example.ruka.feature.report.viewmodel.ReportListUiState
 import com.example.ruka.feature.report.viewmodel.ReportListViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportListScreen(
     viewModel: ReportListViewModel,
@@ -55,11 +58,13 @@ fun ReportListScreen(
                 state.isLoading && state.reports.isEmpty() -> LoadingBox()
                 state.error != null -> ErrorBox(state.error!!, viewModel::load)
                 state.reports.isEmpty() -> EmptyState(emptyMessage)
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 88.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(state.reports, key = { it.id }) { item(it, state) }
+                else -> PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = viewModel::load) {
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 88.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(state.reports, key = { it.id }) { item(it, state) }
+                    }
                 }
             }
         }
