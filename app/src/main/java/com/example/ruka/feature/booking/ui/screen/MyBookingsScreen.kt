@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -19,6 +21,7 @@ import com.example.ruka.core.ui.component.LoadingBox
 import com.example.ruka.feature.booking.ui.component.BookingCard
 import com.example.ruka.feature.booking.viewmodel.MyBookingsViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyBookingsScreen(viewModel: MyBookingsViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -28,8 +31,10 @@ fun MyBookingsScreen(viewModel: MyBookingsViewModel) {
             state.isLoading && state.bookings.isEmpty() -> LoadingBox()
             state.error != null -> ErrorBox(state.error!!, viewModel::load)
             state.bookings.isEmpty() -> EmptyState("Belum ada peminjaman.\nPilih ruang di Katalog untuk mengajukan.")
-            else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(state.bookings, key = { it.id }) { BookingCard(it) }
+            else -> PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = viewModel::load) {
+                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(state.bookings, key = { it.id }) { BookingCard(it) }
+                }
             }
         }
     }
