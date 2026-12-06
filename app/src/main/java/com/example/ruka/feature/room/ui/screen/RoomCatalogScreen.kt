@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -53,6 +55,7 @@ fun RoomCatalogScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RoomCatalogContent(state: RoomListUiState, title: String, onRoomClick: (Room) -> Unit, onRetry: () -> Unit) {
     Column {
@@ -61,13 +64,15 @@ private fun RoomCatalogContent(state: RoomListUiState, title: String, onRoomClic
             state.isLoading && state.rooms.isEmpty() -> LoadingBox()
             state.error != null -> ErrorBox(state.error, onRetry)
             state.rooms.isEmpty() -> EmptyState("Belum ada ruang terdaftar")
-            else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(160.dp),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(state.rooms, key = { it.id }) { room -> RoomCard(room, onClick = { onRoomClick(room) }) }
+            else -> PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = onRetry) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(160.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 88.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(state.rooms, key = { it.id }) { room -> RoomCard(room, onClick = { onRoomClick(room) }) }
+                }
             }
         }
     }
