@@ -5,6 +5,10 @@ import com.example.ruka.feature.booking.data.model.BookingStatus
 import com.example.ruka.feature.booking.data.model.NewBooking
 import com.example.ruka.feature.booking.data.model.RoomSummary
 import io.github.jan.supabase.SupabaseClient
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
@@ -25,6 +29,16 @@ class SupabaseBookingRepository(private val client: SupabaseClient) : BookingRep
         client.from("rooms").select(Columns.list("id", "name", "building")) {
             filter { eq("id", roomId) }
         }.decodeSingle<RoomSummary>()
+    }
+
+    override suspend fun getTakenTimes(roomId: String, date: LocalDate): Result<List<Pair<LocalTime, LocalTime>>> = runCatching {
+        client.from("bookings").select(Columns.list("start_time", "end_time")) {
+            filter {
+                eq("room_id", roomId)
+                eq("booking_date", date.toString())
+                eq("status", "approved")
+            }
+        }.decodeList<TimeRow>().map { it.start to it.end }
     }
 
     override suspend fun createBooking(booking: NewBooking): Result<Unit> = runCatching {
@@ -60,3 +74,9 @@ class SupabaseBookingRepository(private val client: SupabaseClient) : BookingRep
         }
     }
 }
+
+@Serializable
+private data class TimeRow(
+    @SerialName("start_time") val start: LocalTime,
+    @SerialName("end_time") val end: LocalTime,
+)
