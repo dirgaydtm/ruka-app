@@ -1,15 +1,10 @@
 package com.example.ruka.core.navigation
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -35,13 +30,13 @@ private class Tab(val label: String, val icon: Int, val route: Any, val routeCla
 
 private fun tabsFor(role: Role): List<Tab> = when (role) {
     Role.MAHASISWA -> listOf(
-        Tab("Katalog", R.drawable.ic_map, RoomCatalogRoute(), RoomCatalogRoute::class),
+        Tab("Ruang", R.drawable.ic_map, RoomCatalogRoute(), RoomCatalogRoute::class),
         Tab("Peminjaman", R.drawable.ic_calendar_month, MyBookingsRoute, MyBookingsRoute::class),
         Tab("Laporan", R.drawable.ic_warning, MyReportsRoute, MyReportsRoute::class),
         Tab("Profil", R.drawable.ic_person, ProfileRoute, ProfileRoute::class),
     )
     Role.PENGELOLA -> listOf(
-        Tab("Ruang", R.drawable.ic_map, RoomCatalogRoute(canManage = true), RoomCatalogRoute::class),
+        Tab("Kelola", R.drawable.ic_map, RoomCatalogRoute(canManage = true), RoomCatalogRoute::class),
         Tab("Pengajuan", R.drawable.ic_check, BookingReviewRoute, BookingReviewRoute::class),
         Tab("Laporan", R.drawable.ic_warning, IncomingReportsRoute, IncomingReportsRoute::class),
         Tab("Profil", R.drawable.ic_person, ProfileRoute, ProfileRoute::class),
@@ -57,23 +52,18 @@ fun HomeScreen(role: Role, onSignOut: () -> Unit) {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                tabs.forEach { tab ->
-                    val selected = destination?.hasRoute(tab.routeClass) == true
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(tab.label) },
-                    )
-                }
-            }
+            // Detail and form screens get the full height; the bar is only for top-level tabs.
+            if (tabs.any { destination?.hasRoute(it.routeClass) == true }) RukaNavBar(
+                tabs.map { tab ->
+                    NavItem(tab.label, tab.icon, selected = destination?.hasRoute(tab.routeClass) == true) {
+                        navController.navigate(tab.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+            )
         },
     ) { padding ->
         NavHost(navController, startDestination = tabs.first().route, modifier = Modifier.padding(padding)) {
