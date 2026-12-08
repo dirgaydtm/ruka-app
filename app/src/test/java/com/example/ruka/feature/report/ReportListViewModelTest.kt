@@ -58,4 +58,32 @@ class ReportListViewModelTest {
         assertEquals(ReportStatus.IN_PROGRESS, vm.uiState.value.reports.single().status)
         assertEquals("Status laporan: Diproses", vm.uiState.value.message)
     }
+
+    @Test
+    fun `incoming reports open on the ones still waiting, filter can switch`() {
+        val doing = acReport.copy(id = "p2", status = ReportStatus.IN_PROGRESS)
+        val done = acReport.copy(id = "p3", status = ReportStatus.RESOLVED)
+        repo.allReports = Result.success(listOf(acReport, doing, done))
+        val vm = ReportListViewModel(repo, incoming = true)
+
+        assertEquals(ReportStatus.OPEN, vm.uiState.value.filter)
+        assertEquals(listOf(acReport), vm.uiState.value.visible)
+
+        vm.onFilterChange(ReportStatus.RESOLVED)
+        assertEquals(listOf(done), vm.uiState.value.visible)
+
+        vm.onFilterChange(null)
+        assertEquals(listOf(acReport, doing, done), vm.uiState.value.visible)
+    }
+
+    @Test
+    fun `my reports show everything and count each status`() {
+        val done = acReport.copy(id = "p3", status = ReportStatus.RESOLVED)
+        repo.myReports = Result.success(listOf(acReport, done))
+        val vm = ReportListViewModel(repo, incoming = false)
+
+        assertEquals(null, vm.uiState.value.filter)
+        assertEquals(listOf(acReport, done), vm.uiState.value.visible)
+        assertEquals(mapOf(ReportStatus.OPEN to 1, ReportStatus.RESOLVED to 1), vm.uiState.value.counts)
+    }
 }

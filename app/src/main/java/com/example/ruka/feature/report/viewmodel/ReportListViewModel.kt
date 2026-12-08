@@ -19,11 +19,17 @@ data class ReportListUiState(
     val error: String? = null,
     val message: String? = null,
     val updatingId: String? = null,
-)
+    /** null = semua status */
+    val filter: ReportStatus? = null,
+) {
+    val visible: List<Report> get() = if (filter == null) reports else reports.filter { it.status == filter }
+    val counts: Map<ReportStatus, Int> get() = reports.groupingBy { it.status }.eachCount()
+}
 
 /** [incoming] = pengelola's "Laporan Masuk" (all reports); otherwise the mahasiswa's own. */
 class ReportListViewModel(private val repo: ReportRepository, private val incoming: Boolean) : ViewModel() {
-    private val _uiState = MutableStateFlow(ReportListUiState())
+    // Pengelola start on reports nobody has picked up yet.
+    private val _uiState = MutableStateFlow(ReportListUiState(filter = if (incoming) ReportStatus.OPEN else null))
     val uiState: StateFlow<ReportListUiState> = _uiState.asStateFlow()
 
     init { load() }
@@ -36,6 +42,8 @@ class ReportListViewModel(private val repo: ReportRepository, private val incomi
                 .onFailure { e -> _uiState.update { it.copy(isLoading = false, error = "Gagal memuat laporan: ${e.userMessage()}") } }
         }
     }
+
+    fun onFilterChange(filter: ReportStatus?) = _uiState.update { it.copy(filter = filter) }
 
     fun onMessageShown() = _uiState.update { it.copy(message = null) }
 

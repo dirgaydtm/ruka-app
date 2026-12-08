@@ -11,7 +11,6 @@ import com.example.ruka.core.navigation.RefreshOnReturn
 import com.example.ruka.core.navigation.popBackWithRefresh
 import com.example.ruka.feature.report.data.repository.SupabaseReportRepository
 import com.example.ruka.feature.report.ui.component.ReportCard
-import com.example.ruka.feature.report.ui.component.StatusPicker
 import com.example.ruka.feature.report.ui.screen.ReportFormScreen
 import com.example.ruka.feature.report.ui.screen.ReportListScreen
 import com.example.ruka.feature.report.viewmodel.ReportFormViewModel
@@ -39,7 +38,8 @@ fun NavGraphBuilder.reportGraph(navController: NavController) {
         RefreshOnReturn(entry, viewModel::load)
         ReportListScreen(
             viewModel = viewModel,
-            title = "Laporan Saya",
+            title = "Laporan saya",
+            subtitle = "Kendala di GKM yang pernah kamu laporkan.",
             emptyMessage = "Belum ada laporan.\nAda fasilitas rusak? Laporkan di sini.",
             onCreateClick = { navController.navigate(ReportFormRoute) },
         )
@@ -50,12 +50,11 @@ fun NavGraphBuilder.reportGraph(navController: NavController) {
         })
         ReportListScreen(
             viewModel = viewModel,
-            title = "Laporan Masuk",
+            title = "Laporan masuk",
+            subtitle = "Kendala ruang GKM dari mahasiswa.",
             emptyMessage = "Belum ada laporan kendala masuk.",
             item = { report, state ->
-                ReportCard(report, showReporter = true) {
-                    StatusPicker(report.status, enabled = state.updatingId != report.id) { viewModel.updateStatus(report.id, it) }
-                }
+                ReportCard(report, showReporter = true, updating = state.updatingId == report.id) { viewModel.updateStatus(report.id, it) }
             },
         )
     }
