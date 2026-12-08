@@ -17,8 +17,8 @@ class AddRoomViewModelTest {
     private val photo = byteArrayOf(1, 2, 3)
 
     private fun fillValidForm() {
-        vm.onNameChange(" Lab Komputer 3 ")
-        vm.onBuildingChange("Gedung C")
+        vm.onNameChange(" GKM 4.3 ")
+        vm.onBuildingChange("Gedung Karya Mahasiswa")
         vm.onCapacityChange("40")
         vm.onFacilitiesChange("  ")
         vm.onPhotoPicked(photo)
@@ -36,8 +36,8 @@ class AddRoomViewModelTest {
 
     @Test
     fun `photo is required`() {
-        vm.onNameChange("Lab Komputer 3")
-        vm.onBuildingChange("Gedung C")
+        vm.onNameChange("GKM 4.3")
+        vm.onBuildingChange("Gedung Karya Mahasiswa")
         vm.onCapacityChange("40")
         vm.submit()
 
@@ -50,7 +50,7 @@ class AddRoomViewModelTest {
         vm.submit()
 
         val (room, savedPhoto) = repo.added.single()
-        assertEquals(NewRoom("Lab Komputer 3", "Gedung C", 40, null), room)
+        assertEquals(NewRoom("GKM 4.3", "Gedung Karya Mahasiswa", 40, null), room)
         assertArrayEquals(photo, savedPhoto)
         assertTrue(vm.uiState.value.isSaved)
     }

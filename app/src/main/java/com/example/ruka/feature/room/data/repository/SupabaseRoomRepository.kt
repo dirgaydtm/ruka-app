@@ -10,6 +10,9 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -36,6 +39,15 @@ class SupabaseRoomRepository(
         }.decodeList<RoomSchedule>()
     }
 
+    override suspend fun getDayOccupancy(date: LocalDate): Result<Map<String, List<Pair<LocalTime, LocalTime>>>> = runCatching {
+        client.from("bookings").select(Columns.list("room_id", "start_time", "end_time")) {
+            filter {
+                eq("booking_date", date.toString())
+                eq("status", "approved")
+            }
+        }.decodeList<OccupancyRow>().groupBy({ it.roomId }, { it.start to it.end })
+    }
+
     override suspend fun addRoom(room: NewRoom, photo: ByteArray): Result<Unit> = runCatching {
         val created = client.from("rooms")
             .insert(room.copy(createdBy = client.auth.currentUserOrNull()?.id)) { select() }
@@ -47,3 +59,10 @@ class SupabaseRoomRepository(
         }
     }
 }
+
+@Serializable
+private data class OccupancyRow(
+    @SerialName("room_id") val roomId: String,
+    @SerialName("start_time") val start: LocalTime,
+    @SerialName("end_time") val end: LocalTime,
+)

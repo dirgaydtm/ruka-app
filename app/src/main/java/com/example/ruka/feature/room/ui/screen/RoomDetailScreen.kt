@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
+import com.example.ruka.core.util.gkmFloor
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,7 +42,19 @@ fun RoomDetailScreen(
         RukaTopBar(state.room?.name ?: "Detail Ruang", onBack)
         val room = state.room
         when {
-            room != null -> RoomDetailContent(room, onBook) { scheduleSection(state, viewModel::onDateChange) }
+            room != null -> {
+                RoomDetailContent(room, Modifier.weight(1f)) { scheduleSection(state, viewModel::onDateChange) }
+                onBook?.let { book ->
+                    Surface(shadowElevation = 12.dp, color = MaterialTheme.colorScheme.surface) {
+                        RukaButton(
+                            "Pilih jam di ${room.name}",
+                            onClick = { book(room.id) },
+                            icon = painterResource(R.drawable.ic_calendar_month),
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                }
+            }
             state.error != null -> ErrorBox(state.error!!, viewModel::load)
             else -> LoadingBox()
         }
@@ -48,21 +62,23 @@ fun RoomDetailScreen(
 }
 
 @Composable
-private fun RoomDetailContent(room: Room, onBook: ((String) -> Unit)?, extraContent: LazyListScope.() -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { RoomPhoto(room.photoUrl, Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(MaterialTheme.shapes.large)) }
+private fun RoomDetailContent(room: Room, modifier: Modifier, schedule: LazyListScope.() -> Unit) {
+    val floor = gkmFloor(room.name)
+    LazyColumn(modifier, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (room.photoUrl != null) {
+            item { RoomPhoto(room.photoUrl, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large)) }
+        }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(room.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-                Text("${room.building} · Kapasitas ${room.capacity} orang", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                room.facilities?.let {
-                    Text("Fasilitas: $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    listOfNotNull(floor?.let { "Lantai $it" }, room.building).joinToString(", "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text("Muat ${room.capacity} orang", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                room.facilities?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
-        onBook?.let { book ->
-            item { RukaButton("Ajukan Peminjaman", onClick = { book(room.id) }, icon = painterResource(R.drawable.ic_calendar_month)) }
-        }
-        extraContent()
+        schedule()
     }
 }

@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 data class RoomDetailUiState(
@@ -22,6 +23,8 @@ data class RoomDetailUiState(
     val room: Room? = null,
     val error: String? = null,
     val today: LocalDate? = null,
+    /** Hour of day right now; today's slots up to it are over. */
+    val currentHour: Int = -1,
     val date: LocalDate? = null,
     val schedule: List<RoomSchedule> = emptyList(),
     val isScheduleLoading: Boolean = false,
@@ -31,9 +34,9 @@ data class RoomDetailUiState(
 class RoomDetailViewModel(
     private val roomId: String,
     private val repo: RoomRepository,
-    today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
+    now: () -> LocalDateTime = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()) },
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(RoomDetailUiState(today = today(), date = today()))
+    private val _uiState = now().let { MutableStateFlow(RoomDetailUiState(today = it.date, date = it.date, currentHour = it.hour)) }
     val uiState: StateFlow<RoomDetailUiState> = _uiState.asStateFlow()
 
     private var scheduleJob: Job? = null

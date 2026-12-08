@@ -34,7 +34,8 @@ fun NavGraphBuilder.roomGraph(navController: NavController, onBookRoom: ((String
         RefreshOnReturn(entry, viewModel::loadRooms)
         RoomCatalogScreen(
             viewModel = viewModel,
-            title = if (route.canManage) "Kelola Ruang" else "Katalog Ruang",
+            title = if (route.canManage) "Kelola ruang" else "Pinjam ruang GKM",
+            subtitle = if (route.canManage) "Ruang di Gedung Karya Mahasiswa yang bisa dipinjam." else "Pilih ruang, lalu pilih jam yang masih kosong.",
             onRoomClick = { navController.navigate(RoomDetailRoute(it.id, canBook = !route.canManage)) },
             onAddClick = if (route.canManage) ({ navController.navigate(AddRoomRoute) }) else null,
         )

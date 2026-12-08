@@ -4,6 +4,7 @@ import com.example.ruka.core.testing.MainDispatcherRule
 import com.example.ruka.feature.room.data.model.RoomSchedule
 import com.example.ruka.feature.room.viewmodel.RoomDetailViewModel
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -17,11 +18,11 @@ class RoomDetailViewModelTest {
     private val rapat = RoomSchedule(LocalTime(9, 0), LocalTime(11, 0), "Rapat himpunan")
     private val kuliah = RoomSchedule(LocalTime(13, 0), LocalTime(15, 0), "Kuliah pengganti")
 
-    private fun viewModel(roomId: String) = RoomDetailViewModel(roomId, repo, today = { today })
+    private fun viewModel(roomId: String) = RoomDetailViewModel(roomId, repo, now = { LocalDateTime(today, LocalTime(6, 0)) })
 
     @Test
     fun `loads the selected room`() {
-        assertEquals(ruangRapat, viewModel("r2").uiState.value.room)
+        assertEquals(gkm1, viewModel("r2").uiState.value.room)
     }
 
     @Test
