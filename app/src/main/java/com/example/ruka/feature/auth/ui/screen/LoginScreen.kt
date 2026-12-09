@@ -31,7 +31,7 @@ private fun LoginContent(
 ) {
     AuthForm(
         title = "Masuk",
-        subtitle = "Pinjam ruang kampus tanpa ribet.",
+        subtitle = "Pinjam ruang GKM langsung dari HP.",
         error = state.error,
         linkText = "Belum punya akun? Daftar",
         onLinkClick = onRegisterClick,

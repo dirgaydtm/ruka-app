@@ -48,7 +48,7 @@ private fun SplashScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("Ruka", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onPrimary)
-        Text("Pinjam ruang kampus", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimary)
-        LoadingBox(Modifier.padding(top = 24.dp))
+        Text("Pinjam ruang di Gedung Karya Mahasiswa", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimary)
+        LoadingBox(Modifier.padding(top = 24.dp), color = MaterialTheme.colorScheme.onPrimary)
     }
 }
