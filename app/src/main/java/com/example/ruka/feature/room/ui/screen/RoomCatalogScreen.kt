@@ -62,12 +62,12 @@ private fun RoomCatalogContent(state: RoomListUiState, title: String, subtitle: 
             Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        when {
-            state.isLoading && state.rooms.isEmpty() -> LoadingBox()
-            state.error != null -> ErrorBox(state.error, onRetry)
-            state.rooms.isEmpty() -> EmptyState("Belum ada ruang terdaftar")
-            else -> PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = onRetry) {
-                LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+        PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = onRetry) {
+            when {
+                state.isLoading && state.rooms.isEmpty() && state.error == null -> LoadingBox()
+                state.error != null -> ErrorBox(state.error, onRetry)
+                state.rooms.isEmpty() -> EmptyState("Belum ada ruang terdaftar")
+                else -> LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                     items(state.floors, key = { it.first ?: -1 }) { (floor, rooms) ->
                         FloorGroup(floor, rooms, state.occupiedHours, state.pastHours, onRoomClick)
                     }

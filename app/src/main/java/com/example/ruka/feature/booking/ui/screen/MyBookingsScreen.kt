@@ -27,12 +27,12 @@ fun MyBookingsScreen(viewModel: MyBookingsViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column {
         Text("Peminjaman Saya", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp))
-        when {
-            state.isLoading && state.bookings.isEmpty() -> LoadingBox()
-            state.error != null -> ErrorBox(state.error!!, viewModel::load)
-            state.bookings.isEmpty() -> EmptyState("Belum ada peminjaman.\nPilih ruang di Katalog untuk mengajukan.")
-            else -> PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = viewModel::load) {
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = viewModel::load) {
+            when {
+                state.isLoading && state.bookings.isEmpty() && state.error == null -> LoadingBox()
+                state.error != null -> ErrorBox(state.error!!, viewModel::load)
+                state.bookings.isEmpty() -> EmptyState("Belum ada peminjaman.\nPilih ruang di tab Ruang untuk mengajukan.")
+                else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(state.bookings, key = { it.id }) { BookingCard(it) }
                 }
             }

@@ -80,12 +80,12 @@ fun BookingReviewScreen(viewModel: BookingReviewViewModel) {
                     )
                 }
             }
-            when {
-                state.isLoading && state.bookings.isEmpty() -> LoadingBox()
-                state.error != null -> ErrorBox(state.error!!, viewModel::load)
-                state.visible.isEmpty() -> EmptyState("Tidak ada pengajuan di sini.")
-                else -> PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = viewModel::load) {
-                    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = viewModel::load) {
+                when {
+                    state.isLoading && state.bookings.isEmpty() && state.error == null -> LoadingBox()
+                    state.error != null -> ErrorBox(state.error!!, viewModel::load)
+                    state.visible.isEmpty() -> EmptyState("Tidak ada pengajuan di sini.")
+                    else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(state.visible, key = { it.id }) { booking ->
                             BookingCard(booking, showRequester = true) {
                                 if (booking.status == BookingStatus.PENDING) {

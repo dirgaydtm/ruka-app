@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import com.example.ruka.core.util.gkmFloor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,6 +33,7 @@ import com.example.ruka.feature.room.ui.component.scheduleSection
 import com.example.ruka.feature.room.viewmodel.RoomDetailViewModel
 
 /** [onBook] is null for pengelola (they don't book) and until booking is wired in. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoomDetailScreen(
     viewModel: RoomDetailViewModel,
@@ -43,7 +46,13 @@ fun RoomDetailScreen(
         val room = state.room
         when {
             room != null -> {
-                RoomDetailContent(room, Modifier.weight(1f)) { scheduleSection(state, viewModel::onDateChange) }
+                PullToRefreshBox(
+                    isRefreshing = state.isLoading || state.isScheduleLoading,
+                    onRefresh = viewModel::load,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    RoomDetailContent(room, Modifier.fillMaxSize()) { scheduleSection(state, viewModel::onDateChange) }
+                }
                 onBook?.let { book ->
                     Surface(shadowElevation = 12.dp, color = MaterialTheme.colorScheme.surface) {
                         RukaButton(
