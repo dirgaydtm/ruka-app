@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -62,28 +63,33 @@ fun FloorGroup(floor: Int?, rooms: List<Room>, occupied: Map<String, Set<Int>>, 
 @Composable
 private fun RoomRow(room: Room, occupied: Set<Int>, past: Set<Int>, onClick: () -> Unit) {
     val free = Slots.hours.count { it !in occupied && it !in past }
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(room.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            Text("${room.capacity} orang", style = MaterialTheme.typography.bodySmall, color = GrayText)
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = GrayText)
+        RoomPhoto(room.photoUrl, Modifier.size(76.dp).clip(MaterialTheme.shapes.small))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(room.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Text("${room.capacity} orang", style = MaterialTheme.typography.bodySmall, color = GrayText)
+                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = GrayText)
+            }
+            AvailabilityStrip(occupied, past)
+            val closed = Slots.hours.all { it in past }
+            Text(
+                when {
+                    closed -> "Sudah tutup, buka besok 07.00"
+                    free == 0 -> "Hari ini sudah tidak ada jam kosong"
+                    free == Slots.hours.count() -> "Kosong seharian"
+                    else -> "$free jam masih kosong hari ini"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (free == 0 && !closed) Orange else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        AvailabilityStrip(occupied, past)
-        Text(
-            when (free) {
-                0 -> "Hari ini sudah tidak ada jam kosong"
-                Slots.hours.count() -> "Kosong seharian"
-                else -> "$free jam masih kosong hari ini"
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = if (free == 0) Orange else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
